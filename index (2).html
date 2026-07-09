@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>only us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C0E;
+    --panel:#15171B;
+    --panel-raised:#1B1E23;
+    --ink:#EDEAE3;
+    --muted:#82858C;
+    --amber:#E8A24C;
+    --rose:#D98C8C;
+    --line:#25282E;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  /* ---------- Gate screen ---------- */
+  #gate{
+    width:100%;
+    max-width:420px;
+    padding:40px 32px;
+    text-align:center;
+  }
+  .ember{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--amber);
+    margin:0 auto 28px;
+    box-shadow:0 0 12px 2px rgba(232,162,76,0.6);
+    animation:breathe 3.2s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{opacity:.45; transform:scale(1);}
+    50%{opacity:1; transform:scale(1.35);}
+  }
+  #gate h1{
+    font-family:'Fraunces',serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:1.6rem;
+    letter-spacing:0.01em;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  #gate p.sub{
+    color:var(--muted);
+    font-size:0.85rem;
+    margin:0 0 32px;
+  }
+  #question-text{
+    font-family:'Fraunces',serif;
+    font-size:1.15rem;
+    font-weight:500;
+    margin:0 0 20px;
+    color:var(--ink);
+  }
+  #answer{
+    width:100%;
+    padding:14px 16px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:var(--ink);
+    font-size:1rem;
+    text-align:center;
+    outline:none;
+    transition:border-color .2s;
+  }
+  #answer:focus{border-color:var(--amber);}
+  #enter-btn{
+    margin-top:16px;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:var(--amber);
+    color:#1a1206;
+    font-weight:600;
+    font-size:0.95rem;
+    cursor:pointer;
+    transition:filter .15s, transform .15s;
+  }
+  #enter-btn:hover{filter:brightness(1.08);}
+  #enter-btn:active{transform:scale(0.98);}
+  #gate-error{
+    margin-top:14px;
+    font-size:0.82rem;
+    color:var(--rose);
+    height:16px;
+  }
+  #gate.shake{animation:shake .4s;}
+  @keyframes shake{
+    20%,60%{transform:translateX(-6px);}
+    40%,80%{transform:translateX(6px);}
+  }
+  #gate.unlocking{animation:fadeOut .5s forwards;}
+  @keyframes fadeOut{ to{opacity:0; transform:scale(0.98);} }
+
+  /* ---------- Name pick (first time on this device) ---------- */
+  #namepick{
+    display:none;
+    width:100%; max-width:360px; text-align:center; padding:32px;
+  }
+  #namepick h2{
+    font-family:'Fraunces',serif; font-weight:300; font-style:italic;
+    font-size:1.3rem; margin:0 0 22px;
+  }
+  .name-choice{
+    display:block; width:100%; padding:14px; margin-bottom:10px;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    color:var(--ink); font-size:0.95rem; cursor:pointer; transition:.15s;
+  }
+  .name-choice:hover{border-color:var(--amber);}
+
+  /* ---------- Chat screen ---------- */
+  #chat{
+    display:none;
+    width:100%;
+    max-width:480px;
+    height:100vh;
+    max-height:780px;
+    flex-direction:column;
+    background:var(--panel);
+  }
+  #chat-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+    flex-shrink:0;
+  }
+  #chat-header .title{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:300; font-size:1.05rem;
+  }
+  #chat-header .title .dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--amber); margin-right:8px; vertical-align:middle;
+    box-shadow:0 0 8px 1px rgba(232,162,76,0.7);
+  }
+  #end-btn{
+    background:none; border:1px solid var(--line); color:var(--muted);
+    padding:7px 12px; border-radius:8px; font-size:0.75rem; cursor:pointer;
+    transition:.15s;
+  }
+  #end-btn:hover{color:var(--rose); border-color:var(--rose);}
+
+  #messages{
+    flex:1;
+    overflow-y:auto;
+    padding:18px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  #messages::-webkit-scrollbar{width:5px;}
+  #messages::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+
+  .bubble{
+    max-width:75%;
+    padding:10px 14px;
+    border-radius:16px;
+    font-size:0.92rem;
+    line-height:1.4;
+    word-wrap:break-word;
+    animation:rise .25s ease;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .bubble.mine{
+    align-self:flex-end;
+    background:var(--amber);
+    color:#1a1206;
+    border-bottom-right-radius:4px;
+  }
+  .bubble.theirs{
+    align-self:flex-start;
+    background:var(--panel-raised);
+    color:var(--ink);
+    border-bottom-left-radius:4px;
+  }
+  .bubble .meta{
+    display:block;
+    font-size:0.65rem;
+    opacity:0.6;
+    margin-top:3px;
+  }
+
+  #empty-state{
+    margin:auto;
+    text-align:center;
+    color:var(--muted);
+    font-size:0.85rem;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+  }
+
+  #compose{
+    display:flex;
+    gap:10px;
+    padding:14px 16px;
+    border-top:1px solid var(--line);
+    flex-shrink:0;
+  }
+  #msg-input{
+    flex:1;
+    padding:12px 16px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--panel-raised);
+    color:var(--ink);
+    font-size:0.9rem;
+    outline:none;
+    resize:none;
+    font-family:inherit;
+  }
+  #msg-input:focus{border-color:var(--amber);}
+  #send-btn{
+    width:44px; height:44px;
+    border-radius:50%;
+    border:none;
+    background:var(--amber);
+    color:#1a1206;
+    font-size:1.1rem;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:filter .15s, transform .15s;
+  }
+  #send-btn:hover{filter:brightness(1.08);}
+  #send-btn:active{transform:scale(0.94);}
+
+  #auto-clear-note{
+    text-align:center;
+    font-size:0.68rem;
+    color:var(--muted);
+    padding:6px 0 0;
+  }
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+  <!-- SECURITY GATE -->
+  <div id="gate">
+    <div class="ember"></div>
+    <h1>only us</h1>
+    <p class="sub">this space is for the two of us</p>
+    <p id="question-text">Metaphor for the name?</p>
+    <input type="text" id="answer" autocomplete="off" placeholder="your answer" />
+    <button id="enter-btn">enter</button>
+    <div id="gate-error"></div>
+  </div>
+
+  <!-- NAME PICK (shown once per device, remembered locally) -->
+  <div id="namepick">
+    <h2>which one of you is this?</h2>
+    <button class="name-choice" data-name="Zia">Zia</button>
+    <button class="name-choice" data-name="Nikker">Nikker</button>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat">
+    <div id="chat-header">
+      <div class="title"><span class="dot"></span>only us</div>
+      <button id="end-btn">end chat</button>
+    </div>
+    <div id="messages">
+      <div id="empty-state">say something</div>
+    </div>
+    <div id="compose">
+      <textarea id="msg-input" rows="1" placeholder="type a message..."></textarea>
+      <button id="send-btn">↑</button>
+    </div>
+    <div id="auto-clear-note">chat clears automatically after 5 minutes of silence</div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =========================================================
+   1) FIREBASE CONFIG — paste your project's config here.
+      See SETUP.md for how to get this.
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBS3D7vk0An3x2owl0Kc34uloohbyFDLw8",
+  authDomain: "onlyus-2024.firebaseapp.com",
+  databaseURL: "https://onlyus-2024-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "onlyus-2024",
+  storageBucket: "onlyus-2024.firebasestorage.app",
+  messagingSenderId: "186827598829",
+  appId: "1:186827598829:web:bd7c0a8989421fd49dd5e4"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+/* =========================================================
+   2) THE SHARED SECRET — the correct answer to the gate question.
+   ========================================================= */
+const SECRET_ANSWER = "ziaulhaq"; // compared lowercase, trimmed
+
+/* =========================================================
+   3) Auto-clear timing
+   ========================================================= */
+const IDLE_CLEAR_MS = 5 * 60 * 1000; // 5 minutes
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const chatRef = db.ref("chat/messages");
+const activityRef = db.ref("chat/lastActivity");
+
+let myName = localStorage.getItem("onlyus_name");
+let idleTimer = null;
+
+/* ---------- Gate logic ---------- */
+const gate = document.getElementById("gate");
+const answerInput = document.getElementById("answer");
+const enterBtn = document.getElementById("enter-btn");
+const gateError = document.getElementById("gate-error");
+
+function tryEnter(){
+  const val = answerInput.value.trim().toLowerCase();
+  if(val === SECRET_ANSWER){
+    gate.classList.add("unlocking");
+    setTimeout(()=>{
+      gate.style.display = "none";
+      if(myName){
+        showChat();
+      } else {
+        document.getElementById("namepick").style.display = "block";
+      }
+    }, 480);
+  } else {
+    gateError.textContent = "not quite";
+    gate.classList.add("shake");
+    setTimeout(()=>gate.classList.remove("shake"), 400);
+  }
+}
+enterBtn.addEventListener("click", tryEnter);
+answerInput.addEventListener("keydown", e => { if(e.key === "Enter") tryEnter(); });
+
+/* ---------- Name pick ---------- */
+document.querySelectorAll(".name-choice").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    myName = btn.dataset.name;
+    localStorage.setItem("onlyus_name", myName);
+    document.getElementById("namepick").style.display = "none";
+    showChat();
+  });
+});
+
+/* ---------- Chat ---------- */
+const chatEl = document.getElementById("chat");
+const messagesEl = document.getElementById("messages");
+const emptyState = document.getElementById("empty-state");
+const input = document.getElementById("msg-input");
+const sendBtn = document.getElementById("send-btn");
+const endBtn = document.getElementById("end-btn");
+
+function showChat(){
+  chatEl.style.display = "flex";
+  listenForMessages();
+  watchIdle();
+}
+
+function bumpActivity(){
+  activityRef.set(firebase.database.ServerValue.TIMESTAMP);
+}
+
+function sendMessage(){
+  const text = input.value.trim();
+  if(!text) return;
+  chatRef.push({
+    sender: myName,
+    text: text,
+    ts: firebase.database.ServerValue.TIMESTAMP
+  });
+  bumpActivity();
+  input.value = "";
+  input.style.height = "auto";
+}
+sendBtn.addEventListener("click", sendMessage);
+input.addEventListener("keydown", e=>{
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+});
+input.addEventListener("input", ()=>{
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 100) + "px";
+});
+
+function listenForMessages(){
+  chatRef.on("value", snapshot=>{
+    const data = snapshot.val();
+    messagesEl.innerHTML = "";
+    if(!data){
+      messagesEl.appendChild(emptyState);
+      return;
+    }
+    const entries = Object.values(data).sort((a,b)=> (a.ts||0) - (b.ts||0));
+    entries.forEach(msg=>{
+      const b = document.createElement("div");
+      b.className = "bubble " + (msg.sender === myName ? "mine" : "theirs");
+      const time = msg.ts ? new Date(msg.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : "";
+      b.innerHTML = escapeHtml(msg.text) + `<span class="meta">${msg.sender === myName ? "you" : msg.sender} · ${time}</span>`;
+      messagesEl.appendChild(b);
+    });
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function clearChat(){
+  chatRef.remove();
+  activityRef.remove();
+}
+
+endBtn.addEventListener("click", ()=>{
+  if(confirm("End chat and erase this conversation for both of you?")){
+    clearChat();
+  }
+});
+
+/* Auto-clear after IDLE_CLEAR_MS of silence, checked by whichever
+   device is open. Whoever notices first performs the clear. */
+function watchIdle(){
+  setInterval(()=>{
+    activityRef.once("value", snap=>{
+      const last = snap.val();
+      if(last && (Date.now() - last) > IDLE_CLEAR_MS){
+        clearChat();
+      }
+    });
+  }, 20000);
+}
+
+/* If the tab is closed/refreshed, we intentionally keep no local
+   copy of messages anywhere — everything lives only in Firebase
+   until cleared. */
+</script>
+</body>
+</html>
